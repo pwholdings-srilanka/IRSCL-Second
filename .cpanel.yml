@@ -1,8 +1,7 @@
 ---
 deployment:
   tasks:
-    # $HOME automatically resolves to /home/<your-cpanel-username>
-    # Change to $HOME/public_html/receipt/ or your subdomain folder if needed
-    - export DEPLOYPATH=$HOME/public_html/
+    - export DEPLOYPATH=/home/pwholdin/receipt.pwholdings.lk/
     - /bin/mkdir -p $DEPLOYPATH
     - /bin/cp -R public/* $DEPLOYPATH
+    - /bin/cp public/receipt.html ${DEPLOYPATH}index.html

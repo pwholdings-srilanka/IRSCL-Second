@@ -4,7 +4,7 @@
 // Location : Details Page Menu (Single Expense)
 // ============================================================================
 // Replace the URL below with your hosted receipt.html URL (cPanel / Netlify / GitHub Pages)
-baseURL = "https://your-domain.com/receipt.html";
+baseURL = "https://receipt.pwholdings.lk/receipt.html";
 autoPrint = false; // Change to true to open the browser Print dialog automatically
 
 // 1. Organization Name ("for and on behalf of")

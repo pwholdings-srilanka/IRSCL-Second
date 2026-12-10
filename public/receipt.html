@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Official Receipt</title>
+  <link rel="stylesheet" href="receipt.css" />
+</head>
+<body>
+  <!-- Screen-only action toolbar (hidden during print) -->
+  <header class="toolbar no-print" id="toolbar">
+    <div class="toolbar-left">
+      <span class="toolbar-title">Official Receipt</span>
+      <span class="toolbar-badge" id="modeBadge">Ready</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-secondary" id="toggleEditBtn">Edit Fields</button>
+      <button type="button" class="btn btn-secondary" id="loadSampleBtn">Load Sample</button>
+      <button type="button" class="btn btn-primary" id="printBtn">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <!-- Screen-only collapsible edit drawer (hidden during print) -->
+  <section class="edit-panel no-print hidden" id="editPanel" aria-label="Edit receipt fields">
+    <div class="edit-panel-inner">
+      <div class="edit-grid">
+        <label class="field">
+          <span>Receipt No</span>
+          <input type="text" id="inputReceiptNo" placeholder="e.g. 186" />
+        </label>
+        <label class="field">
+          <span>Date (DD/MM/YYYY)</span>
+          <input type="text" id="inputDate" placeholder="e.g. 08/11/2012" />
+        </label>
+        <label class="field">
+          <span>Cheque No / Mode</span>
+          <input type="text" id="inputChequeNo" placeholder="e.g. CASH or 123456" />
+        </label>
+        <label class="field">
+          <span>Bank</span>
+          <input type="text" id="inputBank" placeholder="e.g. Bank of Ceylon" />
+        </label>
+        <label class="field">
+          <span>Branch</span>
+          <input type="text" id="inputBranch" placeholder="e.g. Colombo" />
+        </label>
+        <label class="field">
+          <span>Received From</span>
+          <input type="text" id="inputReceivedFrom" placeholder="e.g. MR D.S.K. SENADEERA" />
+        </label>
+        <label class="field">
+          <span>Amount Rs</span>
+          <input type="number" step="0.01" id="inputAmount" placeholder="e.g. 373.20" />
+        </label>
+        <label class="field">
+          <span>Company / Organization</span>
+          <input type="text" id="inputCompany" placeholder="e.g. INSURANCE BOARD OF SRI LANKA" />
+        </label>
+        <label class="field field-full">
+          <span>A sum of Rs (auto-calculated, editable)</span>
+          <input type="text" id="inputAmountWords" placeholder="THREE HUNDRED SEVENTY-THREE AND 20 / 100" />
+        </label>
+        <label class="field field-full">
+          <span>Being Settlement of</span>
+          <textarea id="inputSettlement" rows="2" placeholder="SETTLEMENT OF ADVANCE ..."></textarea>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Printable A4 Receipt Sheet -->
+  <main class="page-wrapper">
+    <article class="receipt-sheet" id="receiptSheet">
+      <div class="receipt-title">OFFICIAL RECEIPT</div>
+
+      <table class="meta-table">
+        <tr>
+          <td class="meta-spacer"></td>
+          <td class="meta-label">Receipt No</td>
+          <td class="meta-colon">:</td>
+          <td class="meta-value" id="valReceiptNo">&nbsp;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td class="meta-label">Date</td>
+          <td class="meta-colon">:</td>
+          <td class="meta-value" id="valDate">&nbsp;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td class="meta-label">Cheque No</td>
+          <td class="meta-colon">:</td>
+          <td class="meta-value" id="valChequeNo">&nbsp;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td class="meta-label">Bank</td>
+          <td class="meta-colon">:</td>
+          <td class="meta-value" id="valBank">&nbsp;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td class="meta-label">Branch</td>
+          <td class="meta-colon">:</td>
+          <td class="meta-value" id="valBranch">&nbsp;</td>
+        </tr>
+      </table>
+
+      <table class="details-table">
+        <tr>
+          <td class="detail-label">Received From</td>
+          <td class="detail-colon">:</td>
+          <td class="detail-value" id="valReceivedFrom">&nbsp;</td>
+        </tr>
+        <tr>
+          <td class="detail-label">Amount Rs</td>
+          <td class="detail-colon">:</td>
+          <td class="detail-value" id="valAmount">&nbsp;</td>
+        </tr>
+        <tr>
+          <td class="detail-label">A sum of Rs</td>
+          <td class="detail-colon">:</td>
+          <td class="detail-value" id="valAmountWords">&nbsp;</td>
+        </tr>
+        <tr class="settlement-row">
+          <td class="detail-label settlement-cell">Being Settlement of</td>
+          <td class="detail-colon settlement-cell">:</td>
+          <td class="detail-value settlement-cell">
+            <div class="settlement-text" id="valSettlement">&nbsp;</div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="behalf-label">for and on behalf of</div>
+      <div class="company-name" id="valCompany">&nbsp;</div>
+
+      <div class="signature-line">&nbsp;</div>
+
+      <div class="receipt-footer">
+        (Receipt valid Subject to Realization of Cheque)
+      </div>
+    </article>
+  </main>
+
+  <script src="receipt.js"></script>
+</body>
+</html>

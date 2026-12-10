@@ -1,0 +1,162 @@
+// ============================================================================
+// Zoho Books Custom Button — Official Receipt (Zero API / Direct Deluge)
+// Module   : Expenses
+// Location : Details Page Menu (Single Expense)
+// ============================================================================
+// Replace the URL below with your hosted receipt.html URL (cPanel / Netlify / GitHub Pages)
+baseURL = "https://your-domain.com/receipt.html";
+autoPrint = false; // Change to true to open the browser Print dialog automatically
+
+// 1. Organization Name ("for and on behalf of")
+companyName = "";
+if(organization != null && organization.containKey("name") && organization.get("name") != null)
+{
+    companyName = organization.get("name").toString().toUpperCase();
+}
+
+// 2. Helper: read custom fields from expense.get("custom_field_hash") if defined
+cfHash = Map();
+if(expense.containKey("custom_field_hash") && expense.get("custom_field_hash") != null)
+{
+    cfHash = expense.get("custom_field_hash");
+}
+
+// 3. Receipt No (checks custom field cf_receipt_no first, then reference_number)
+receiptNo = "";
+if(cfHash.containKey("cf_receipt_no") && cfHash.get("cf_receipt_no") != null && cfHash.get("cf_receipt_no").toString().trim() != "")
+{
+    receiptNo = cfHash.get("cf_receipt_no").toString().trim();
+}
+else if(expense.containKey("reference_number") && expense.get("reference_number") != null)
+{
+    receiptNo = expense.get("reference_number").toString().trim();
+}
+
+// 4. Date (YYYY-MM-DD — automatically formatted to DD/MM/YYYY in the browser)
+receiptDate = "";
+if(expense.containKey("date") && expense.get("date") != null)
+{
+    receiptDate = expense.get("date").toString().trim();
+}
+
+// 5. Cheque No, Bank, Branch (optional custom fields; can also be edited on-screen before printing)
+chequeNo = "";
+if(cfHash.containKey("cf_cheque_no") && cfHash.get("cf_cheque_no") != null)
+{
+    chequeNo = cfHash.get("cf_cheque_no").toString().trim();
+}
+
+bankName = "";
+if(cfHash.containKey("cf_bank") && cfHash.get("cf_bank") != null)
+{
+    bankName = cfHash.get("cf_bank").toString().trim();
+}
+else if(expense.containKey("paid_through_account_name") && expense.get("paid_through_account_name") != null)
+{
+    paidThrough = expense.get("paid_through_account_name").toString().trim();
+    if(paidThrough.toLowerCase().contains("cash"))
+    {
+        if(chequeNo == "")
+        {
+            chequeNo = "CASH";
+        }
+    }
+    else
+    {
+        bankName = paidThrough;
+    }
+}
+
+branchName = "";
+if(cfHash.containKey("cf_branch") && cfHash.get("cf_branch") != null)
+{
+    branchName = cfHash.get("cf_branch").toString().trim();
+}
+
+// 6. Received From (checks cf_received_from -> vendor_name -> customer_name)
+receivedFrom = "";
+if(cfHash.containKey("cf_received_from") && cfHash.get("cf_received_from") != null && cfHash.get("cf_received_from").toString().trim() != "")
+{
+    receivedFrom = cfHash.get("cf_received_from").toString().trim();
+}
+else if(expense.containKey("vendor_name") && expense.get("vendor_name") != null && expense.get("vendor_name").toString().trim() != "")
+{
+    receivedFrom = expense.get("vendor_name").toString().trim();
+}
+else if(expense.containKey("customer_name") && expense.get("customer_name") != null && expense.get("customer_name").toString().trim() != "")
+{
+    receivedFrom = expense.get("customer_name").toString().trim();
+}
+
+// 7. Amount Rs (checks total first, then amount)
+amountVal = 0.0;
+if(expense.containKey("total") && expense.get("total") != null && expense.get("total").toString().trim() != "")
+{
+    amountVal = expense.get("total").toDecimal();
+}
+else if(expense.containKey("amount") && expense.get("amount") != null && expense.get("amount").toString().trim() != "")
+{
+    amountVal = expense.get("amount").toDecimal();
+}
+
+// 8. Being Settlement of (description, or fallback to itemized line descriptions / account name)
+settlement = "";
+if(expense.containKey("description") && expense.get("description") != null && expense.get("description").toString().trim() != "")
+{
+    settlement = expense.get("description").toString().trim();
+}
+else if(expense.containKey("line_items") && expense.get("line_items") != null)
+{
+    descList = List();
+    for each item in expense.get("line_items")
+    {
+        lineDesc = "";
+        if(item.containKey("description") && item.get("description") != null && item.get("description").toString().trim() != "")
+        {
+            lineDesc = item.get("description").toString().trim();
+        }
+        else if(item.containKey("account_name") && item.get("account_name") != null)
+        {
+            lineDesc = item.get("account_name").toString().trim();
+        }
+        if(lineDesc != "")
+        {
+            descList.add(lineDesc);
+        }
+    }
+    if(descList.size() > 0)
+    {
+        settlement = descList.toString(" / ");
+    }
+}
+if(settlement == "" && expense.containKey("account_name") && expense.get("account_name") != null)
+{
+    settlement = expense.get("account_name").toString().trim();
+}
+
+// 9. Build Compact JSON Payload
+payload = Map();
+payload.put("r", receiptNo);
+payload.put("d", receiptDate);
+payload.put("q", chequeNo);
+payload.put("bk", bankName);
+payload.put("br", branchName);
+payload.put("rf", receivedFrom);
+payload.put("a", amountVal);
+payload.put("s", settlement);
+payload.put("c", companyName);
+
+// 10. Base64 + URL Encode into URL Hash (#data=...) — Zero Backend / Zero API
+encoded = encodeUrl(zoho.encryption.base64Encode(payload.toString()));
+receiptURL = baseURL + "#data=" + encoded;
+if(autoPrint)
+{
+    receiptURL = receiptURL + "&autoprint=1";
+}
+
+openUrl(receiptURL, "new window");
+
+resultMap = Map();
+resultMap.put("message", "Official Receipt opened in a new tab.");
+resultMap.put("code", 0);
+return resultMap;
